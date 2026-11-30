@@ -1,3 +1,5 @@
+import { installGlobal } from './install.mjs';
+
 const AGENT_MIN_NODE_VERSION = 22;
 
 const parseVersion = (version = '') =>
@@ -19,7 +21,10 @@ const isVersionLessThan = (current, target) => {
 };
 
 // 统一入口命令清单：git agent 仅在 Node >= 22 时展示
-export default async function () {
+export default async function (args: string[]) {
+  if (args.length === 0 && process.env.npm_command === 'exec' && (await installGlobal())) {
+    return;
+  }
   const lines = [
     'git-agents-cli 统一入口，可用命令：',
     '  git ai        生成并提交（@git-ai/core）',

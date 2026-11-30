@@ -11,9 +11,10 @@
 ## 安装
 
 ```sh
-npm install -g git-agents-cli
-git-agents-cli -h
+npx git-agents-cli
 ```
+
+如果已全局安装 `@git-ai/cli`，安装时会询问是否卸载。确认后会先卸载它，再继续安装。拒绝则退出。
 
 ## 常用命令
 
