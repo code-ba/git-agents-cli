@@ -1,8 +1,9 @@
-import { existsSync } from 'fs';
+import { readFileSync } from 'fs';
 import { execSync } from 'child_process';
 import readline from 'readline';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { installBackends } from './runner.mjs';
 
 const OTHER_PACKAGE = '@git-ai/cli';
 
@@ -22,7 +23,13 @@ const getGlobalRoot = () => {
 const isGlobalInstall = () => {
   try {
     const pkgDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-    return pkgDir.startsWith(`${getGlobalRoot()}${path.sep}`);
+    const relative = path.relative(getGlobalRoot(), pkgDir);
+    return (
+      relative !== '' &&
+      relative !== '..' &&
+      !relative.startsWith(`..${path.sep}`) &&
+      !path.isAbsolute(relative)
+    );
   } catch (error) {
     return false;
   }
@@ -30,7 +37,8 @@ const isGlobalInstall = () => {
 
 const isGloballyInstalled = (pkgName) => {
   try {
-    return existsSync(path.join(getGlobalRoot(), ...pkgName.split('/')));
+    const manifest = path.join(getGlobalRoot(), ...pkgName.split('/'), 'package.json');
+    return JSON.parse(readFileSync(manifest, 'utf8')).name === pkgName;
   } catch (error) {
     return false;
   }
@@ -44,9 +52,10 @@ const promptYesNo = (message) =>
       return;
     }
     const rl = readline.createInterface({ input: process.stdin, output: process.stdout });
+    rl.once('close', () => resolve(false));
     rl.question(`${message}（y/n，默认 y）：`, (answer) => {
+      resolve(answer === '' || answer.trim().toLowerCase() === 'y');
       rl.close();
-      resolve(!answer || answer.trim().toLowerCase() === 'y');
     });
   });
 
@@ -57,14 +66,19 @@ const uninstallGlobal = (pkgName) => {
 
 const main = async () => {
   if (!isGlobalInstall()) return;
-  if (!isGloballyInstalled(OTHER_PACKAGE)) return;
-  const confirmed = await promptYesNo(
-    `检测到已安装旧版本 ${OTHER_PACKAGE}，按 Enter 将使用新版本并卸载旧版本`
-  );
-  if (!confirmed) return;
-  uninstallGlobal(OTHER_PACKAGE);
+  if (isGloballyInstalled(OTHER_PACKAGE)) {
+    const confirmed = await promptYesNo(
+      `检测到已安装旧版本 ${OTHER_PACKAGE}，按 Enter 将使用新版本并卸载旧版本`
+    );
+    if (!confirmed) {
+      throw new Error(`已取消安装：未同意卸载全局包 ${OTHER_PACKAGE}`);
+    }
+    uninstallGlobal(OTHER_PACKAGE);
+  }
+  installBackends();
 };
 
 main().catch((error) => {
   console.error(error && error.message ? error.message : error);
+  process.exitCode = 1;
 });
