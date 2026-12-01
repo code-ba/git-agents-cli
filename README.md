@@ -46,12 +46,15 @@ npx git-agents-cli
 ```sh
 git clone https://github.com/code-ba/git-agents-cli.git
 cd git-agents-cli
+git config --local core.hooksPath .husky
 npm install
 npm run build
 npm run lint
 npm run format
 node bin/index.cjs
 ```
+
+每个新克隆先设置一次钩子路径。提交时如果项目依赖缺失，请先运行 `npm install`。
 
 ## 许可证
 

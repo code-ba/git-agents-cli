@@ -33,7 +33,10 @@ export const installGlobal = async () => {
     if (isGlobalInstall(globalRoot)) return false;
 
     const { version } = JSON.parse(readFileSync(path.join(packageDir, 'package.json'), 'utf8'));
-    if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.test(version)) {
+    if (
+      typeof version !== 'string' ||
+      !/^\d+\.\d+\.\d+(?:-[\w.-]+)?(?:\+[\w.-]+)?$/.test(version)
+    ) {
       throw new Error('无法识别 git-agents-cli 的安装版本');
     }
 

@@ -1,5 +1,10 @@
 #!/bin/sh
-. "$(dirname "$0")/_/husky.sh"
+set -e
+
+if ! npm ls --depth=0 --include=dev >/dev/null 2>&1; then
+  echo "提交已取消：请先运行 npm install 安装项目依赖。" >&2
+  exit 1
+fi
 
 echo "Auto bumping patch version..."
 npm run format
@@ -7,4 +12,4 @@ npm run version:bump
 git add package.json
 
 echo "Running lint-staged..."
-npx lint-staged
+npm exec --no -- lint-staged
