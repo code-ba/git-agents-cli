@@ -10,6 +10,8 @@
 
 ## 安装
 
+请在源码仓库之外运行以下命令。源码仓库内运行 `npx git-agents-cli` 可能会优先使用本地入口。
+
 ```sh
 npx git-agents-cli
 ```
